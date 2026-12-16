@@ -137,7 +137,10 @@ screen_batch_size: 8
 screen_jd_chars: 6000
 draft_jd_chars: 6000
 score_threshold: 7.0
-max_per_digest: 5
+# Include high technical-fit jobs with unverified requirements in the digest.
+# They remain labelled 'Verify eligibility' and must be checked manually.
+include_unclear_review: true
+max_per_digest: 8
 
 companies_file: companies.yaml
 profile_file: profile.json
