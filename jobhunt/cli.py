@@ -328,7 +328,7 @@ def cmd_run(args) -> int:
 
     threshold = float(cfg.get("score_threshold", 7.0))
     top_n = int(cfg.get("max_per_digest", 5))
-    shortlist = sorted(
+    eligible_shortlist = sorted(
         [
             j for j in jobs
             if j.score is not None
@@ -337,8 +337,28 @@ def cmd_run(args) -> int:
         ],
         key=lambda j: j.score,
         reverse=True,
-    )[:top_n]
-    print(f"  {len(shortlist)} eligible jobs scored >= {threshold}")
+    )
+    # High-fit jobs with unverified requirements can be surfaced separately.
+    # They are never silently promoted to eligible; the digest labels them
+    # for manual verification before any application.
+    review_shortlist = []
+    if bool(cfg.get("include_unclear_review", True)):
+        review_shortlist = sorted(
+            [
+                j for j in jobs
+                if j.score is not None
+                and j.score >= threshold
+                and j.eligibility == "unclear"
+            ],
+            key=lambda j: j.score,
+            reverse=True,
+        )
+    shortlist = (eligible_shortlist + review_shortlist)[:top_n]
+    print(
+        f"  {len(eligible_shortlist)} eligible + "
+        f"{len(review_shortlist)} requiring eligibility review "
+        f"(threshold >= {threshold})"
+    )
 
     # ---- 4. draft
     print(f"\n[4/5] drafting kits for {len(shortlist)}")
